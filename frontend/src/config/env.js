@@ -1,6 +1,9 @@
 const getEnv = (key, fallback) => {
-  const value = process.env[key];
-  return value === undefined || value === '' ? fallback : value;
+  const runtimeValue = window._env_ && window._env_[key];
+  if (runtimeValue !== undefined && runtimeValue !== '') return runtimeValue;
+
+  const buildValue = process.env[key];
+  return buildValue === undefined || buildValue === '' ? fallback : buildValue;
 };
 
 export const AUTH_API_URL = getEnv('REACT_APP_AUTH_API_URL', 'http://localhost:3001/api');

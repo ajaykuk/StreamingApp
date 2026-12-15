@@ -6,6 +6,9 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/proxy-body-size: "500m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
 spec:
   ingressClassName: nginx
   rules:
@@ -40,7 +43,31 @@ spec:
                 port:
                   number: 80
 ---
-# 2. Frontend Ingress (No Rewrite Rules)
+# 2. Socket.IO / WebSocket Ingress (No Rewrite Rules, Sticky Sessions Enabled)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: streaming-app-socket-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "socketio-route"
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /socket.io
+            pathType: Prefix
+            backend:
+              service:
+                name: chat-service-svc
+                port:
+                  number: 80
+---
+# 3. Frontend Ingress (No Rewrite Rules)
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

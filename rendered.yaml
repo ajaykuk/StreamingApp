@@ -1,0 +1,713 @@
+---
+# Source: streaming-mern-stack/templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: streaming-app-secret
+  labels:
+    app: streaming-app
+type: Opaque
+data:
+  JWT_SECRET: ""
+  MONGO_URI: ""
+---
+# Source: streaming-mern-stack/templates/secretNAA.yaml
+# templates/secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: streaming-app-secret
+  labels:
+    app: streaming-app
+type: Opaque
+data:
+  # Left side is the .env variable name
+  # Right side is the path from values.yaml
+  CLIENT_URLS: ""
+  MONGO_URI: ""
+  JWT_SECRET: ""
+  AWS_REGION: ""
+  AWS_S3_BUCKET: ""
+  # Services 
+  AUTH_PORT: ""
+  STREAMING_PORT: ""
+  STREAMING_PUBLIC_URL: ""
+  # Frontend build-time values
+  REACT_APP_AUTH_API_URL: ""
+  REACT_APP_STREAMING_API_URL: ""
+  REACT_APP_STREAMING_PUBLIC_URL: ""
+---
+# Source: streaming-mern-stack/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: streaming-app-config
+  labels:
+    app: streaming-app
+data:
+  AUTH_PORT: "3001"
+  AWS_REGION: "us-east-1"
+  AWS_S3_BUCKET: "ajayherobucket"
+  CLIENT_URLS: "http://a2cd20bcacc2d418587b1c44f1104d1b-1535451979.us-east-1.elb.amazonaws.com"
+  LOG_LEVEL: "info"
+  REACT_APP_AUTH_API_URL: ""
+  REACT_APP_STREAMING_API_URL: ""
+  REACT_APP_STREAMING_PUBLIC_URL: ""
+  STREAMING_PORT: "3002"
+  STREAMING_PUBLIC_URL: ""
+---
+# Source: streaming-mern-stack/templates/configmapNAA.yaml
+# templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: streaming-app-config
+  labels:
+    app: streaming-app
+data:
+  API_URL: 
+  LOG_LEVEL: 
+---
+# Source: streaming-mern-stack/templates/mongodb.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-svc
+spec:
+  clusterIP: None
+  selector:
+    app: mongodb
+  ports:
+    - protocol: TCP
+      port: 27017
+      targetPort: 27017
+
+---
+# Source: streaming-mern-stack/templates/mongodbNAA.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: mongodb
+  ports:
+    - protocol: TCP
+      port: 27017
+      targetPort: 27017
+---
+# Source: streaming-mern-stack/templates/services.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-service-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: admin-service
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3003
+
+---
+# Source: streaming-mern-stack/templates/services.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: auth-service
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3001
+
+---
+# Source: streaming-mern-stack/templates/services.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: chat-service-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: chat-service
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3004
+
+---
+# Source: streaming-mern-stack/templates/services.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+
+---
+# Source: streaming-mern-stack/templates/services.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: streaming-service-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: streaming-service
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3002
+
+---
+# Source: streaming-mern-stack/templates/deployments.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-service
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: admin-service
+  template:
+    metadata:
+      labels:
+        app: admin-service
+    spec:
+      containers:
+        - name: admin-service
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-backend-admin-service:latest"
+          ports:
+            - containerPort: 3003
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3003
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3003
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+
+---
+# Source: streaming-mern-stack/templates/deployments.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: auth-service
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-backend-auth-service:latest"
+          ports:
+            - containerPort: 3001
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+
+---
+# Source: streaming-mern-stack/templates/deployments.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-service
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: chat-service
+  template:
+    metadata:
+      labels:
+        app: chat-service
+    spec:
+      containers:
+        - name: chat-service
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-backend-chat-service:latest"
+          ports:
+            - containerPort: 3004
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3004
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3004
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+
+---
+# Source: streaming-mern-stack/templates/deployments.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-app-frontend:latest"
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
+
+---
+# Source: streaming-mern-stack/templates/deployments.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: streaming-service
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: streaming-service
+  template:
+    metadata:
+      labels:
+        app: streaming-service
+    spec:
+      containers:
+        - name: streaming-service
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-backend-streaming-service:latest"
+          ports:
+            - containerPort: 3002
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "150m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+# Source: streaming-mern-stack/templates/deploymentsNAA.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: admin-service
+  template:
+    metadata:
+      labels:
+        app: admin-service
+    spec:
+      containers:
+        - name: admin-service
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-backend-admin-service:latest"
+          ports:
+            - containerPort: 3003
+
+# Injecting the ConfigMap and Secret as environment variables
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret      
+
+
+---
+# Source: streaming-mern-stack/templates/deploymentsNAA.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      containers:
+        - name: auth-service
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-backend-auth-service:latest"
+          ports:
+            - containerPort: 3001
+
+# Injecting the ConfigMap and Secret as environment variables
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret      
+
+
+---
+# Source: streaming-mern-stack/templates/deploymentsNAA.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chat-service
+  template:
+    metadata:
+      labels:
+        app: chat-service
+    spec:
+      containers:
+        - name: chat-service
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-backend-chat-service:latest"
+          ports:
+            - containerPort: 3004
+
+# Injecting the ConfigMap and Secret as environment variables
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret      
+
+
+---
+# Source: streaming-mern-stack/templates/deploymentsNAA.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-app-frontend:latest"
+          ports:
+            - containerPort: 80
+
+# Injecting the ConfigMap and Secret as environment variables
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret      
+
+
+---
+# Source: streaming-mern-stack/templates/deploymentsNAA.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: streaming-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: streaming-service
+  template:
+    metadata:
+      labels:
+        app: streaming-service
+    spec:
+      containers:
+        - name: streaming-service
+          image: "490600801130.dkr.ecr.us-east-1.amazonaws.com/malik/streaming-backend-streaming-service:latest"
+          ports:
+            - containerPort: 3002
+
+# Injecting the ConfigMap and Secret as environment variables
+          envFrom:
+            - configMapRef:
+                name: streaming-app-config
+            - secretRef:
+                name: streaming-app-secret      
+
+
+---
+# Source: streaming-mern-stack/templates/mongodbNAA.yaml
+# templates/mongodb.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+        - name: mongodb
+          image: "mongo:7.0"
+          ports:
+            - containerPort: 27017
+
+---
+# Source: streaming-mern-stack/templates/mongodb.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+spec:
+  serviceName: mongodb-svc
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+        - name: mongodb
+          image: "mongo:7.0"
+          ports:
+            - containerPort: 27017
+          readinessProbe:
+            tcpSocket:
+              port: 27017
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 27017
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          volumeMounts:
+            - name: mongo-data
+              mountPath: /data/db
+  volumeClaimTemplates:
+    - metadata:
+        name: mongo-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
+---
+# Source: streaming-mern-stack/templates/ingress.yaml
+# 1. API Ingress (With Rewrite Rules)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: streaming-app-backend-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /auth(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: auth-service-svc
+                port:
+                  number: 80
+          - path: /admin(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: admin-service-svc
+                port:
+                  number: 80
+          - path: /chat(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: chat-service-svc
+                port:
+                  number: 80
+          - path: /streaming(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: streaming-service-svc
+                port:
+                  number: 80
+
+---
+# Source: streaming-mern-stack/templates/ingress.yaml
+# 2. Frontend Ingress (No Rewrite Rules)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: streaming-app-frontend-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend-svc
+                port:
+                  number: 80

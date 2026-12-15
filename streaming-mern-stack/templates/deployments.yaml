@@ -1,10 +1,16 @@
 {{- range $name, $svc := .Values.services }}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $name }}
 spec:
-  replicas: {{ $svc.replicaCount | default 1 }}
+  replicas: {{ $svc.replicaCount | default 2 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: {{ $name }}
@@ -18,5 +24,28 @@ spec:
           image: "{{ $.Values.registry }}/{{ $svc.repository }}:{{ $.Values.imageTag }}"
           ports:
             - containerPort: {{ $svc.port }}
----
+          envFrom:
+            - configMapRef:
+                name: {{ $.Release.Name }}-config
+            - secretRef:
+                name: {{ $.Release.Name }}-secret
+          readinessProbe:
+            httpGet:
+              path: {{ $svc.healthPath | default "/health" }}
+              port: {{ $svc.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: {{ $svc.healthPath | default "/health" }}
+              port: {{ $svc.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: {{ $svc.resources.requests.cpu | default "100m" | quote }}
+              memory: {{ $svc.resources.requests.memory | default "128Mi" | quote }}
+            limits:
+              cpu: {{ $svc.resources.limits.cpu | default "300m" | quote }}
+              memory: {{ $svc.resources.limits.memory | default "256Mi" | quote }}
 {{- end }}

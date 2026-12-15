@@ -134,3 +134,9 @@ dist
 valuesoldNA.yaml
 ~$reaming-app-documentation.docx
 .DS_Store
+node_modules
+build
+.env
+.env.*
+secrets.local.yaml
+.secrets.local.yaml

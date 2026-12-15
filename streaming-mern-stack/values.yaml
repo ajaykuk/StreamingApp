@@ -1,44 +1,113 @@
 # ECR Registry configuration
-registry: 490600801130.dkr.ecr.us-east-1.amazonaws.com
-imageTag: latest # You will override this during deployment
+registry: docker.io
+imageTag: latest # Override during deployment with --set imageTag=<tag>
 
-# Define all your microservices
+# Microservices
 services:
   frontend:
-    repository: malik/streaming-app-frontend
+    replicaCount: 2
+    repository: malikaj/streaming-app-frontend
     port: 80
-    type: ClusterIP  # Exposes the frontend to the internet
-  
+    type: ClusterIP
+    healthPath: /api/health
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "300m"
+        memory: "256Mi"
+
   auth-service:
-    
-    repository: malik/streaming-backend-auth-service
+    replicaCount: 2
+    repository: malikaj/streaming-backend-auth-service
     port: 3001
-    type: ClusterIP    # Internal only
-
-  # (Add the rest of your backend services here)
-
-  admin-service: 
-    repository: malik/streaming-backend-admin-service
-    port: 3003
-    type: ClusterIP  
-
-  chat-service:
-    repository: malik/streaming-backend-chat-service
-    port: 3004
-    type: ClusterIP  
+    type: ClusterIP
+    healthPath: /api/health
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "300m"
+        memory: "256Mi"
 
   streaming-service:
-    replicaCount: 1
-    repository: malik/streaming-backend-streaming-service
+    replicaCount: 2
+    repository: malikaj/streaming-backend-streaming-service
     port: 3002
-    type: ClusterIP  
+    type: ClusterIP
+    healthPath: /api/health
+    resources:
+      requests:
+        cpu: "150m"
+        memory: "256Mi"
+      limits:
+        cpu: "500m"
+        memory: "512Mi"
+
+  admin-service:
+    replicaCount: 2
+    repository: malikaj/streaming-backend-admin-service
+    port: 3003
+    type: ClusterIP
+    healthPath: /api/health
+    resources:
+      requests:
+        cpu: "150m"
+        memory: "256Mi"
+      limits:
+        cpu: "500m"
+        memory: "512Mi"
+
+  chat-service:
+    replicaCount: 1
+    repository: malikaj/streaming-backend-chat-service
+    port: 3004
+    type: ClusterIP
+    healthPath: /api/health
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "300m"
+        memory: "256Mi"
 
 # Database
 mongodb:
-  image: mongo:latest
+  image: mongo:7.0
   port: 27017
+  storage: 5Gi
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
 
+# Non-sensitive runtime config (rendered into ConfigMap)
+appConfig:
+  LOG_LEVEL: "info"
+  CLIENT_URLS: "http://localhost"
+  AWS_REGION: "us-east-1"
+  AWS_S3_BUCKET: "ajayherobucket"
+  AUTH_PORT: "3001"
+  STREAMING_PORT: "3002"
+  ADMIN_PORT: "3003"
+  CHAT_PORT: "3004"
+  STREAMING_PUBLIC_URL: "http://localhost/streaming"
+  REACT_APP_AUTH_API_URL: "http://localhost/auth/api"
+  REACT_APP_STREAMING_API_URL: "http://localhost/streaming/api"
+  REACT_APP_STREAMING_PUBLIC_URL: "http://localhost/streaming"
+  REACT_APP_ADMIN_API_URL: "http://localhost/admin/api/admin"
+  REACT_APP_CHAT_API_URL: "http://localhost/chat/api/chat"
+  REACT_APP_CHAT_SOCKET_URL: "http://localhost"
 
-
-
-
+# Sensitive credentials (override at deploy time via --set, never commit real values)
+appSecrets:
+  MONGO_URI: ""
+  JWT_SECRET: ""
+  AWS_ACCESS_KEY_ID: ""
+  AWS_SECRET_ACCESS_KEY: ""
