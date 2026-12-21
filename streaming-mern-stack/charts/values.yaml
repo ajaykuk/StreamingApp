@@ -87,6 +87,13 @@ mongodb:
       cpu: "500m"
       memory: "1Gi"
 
+gateway:
+  create: true                  # Set false in values-test.yaml to reuse the shared Gateway
+  className: "eg"
+  name: "streamflix-gateway"
+  namespace: "default"
+  host: "localhost"
+
 # Non-sensitive runtime config (rendered into ConfigMap)
 appConfig:
   LOG_LEVEL: "info"
@@ -107,6 +114,7 @@ appConfig:
 
 # Sensitive credentials (override at deploy time via --set, never commit real values)
 appSecrets:
+
   MONGO_URI: ""
   JWT_SECRET: ""
   AWS_ACCESS_KEY_ID: ""
