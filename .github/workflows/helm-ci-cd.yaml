@@ -133,7 +133,7 @@ jobs:
     name: 4. Deploy Release to AWS EKS
     needs: [publish-chart, build-and-push-images]
     if: github.event_name != 'pull_request'
-    runs-on: self-hosted # Or ubuntu-latest if EKS endpoint allows runner access
+    runs-on: ubuntu-latest # Or ubuntu-latest if EKS endpoint allows runner access
     environment: production
     permissions:
       id-token: write
