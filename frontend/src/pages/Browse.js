@@ -142,7 +142,7 @@ export const Browse = () => {
         <Box sx={{ px: { xs: 2, md: 6 }, pb: 6 }}>
           {searchQuery && sectionsToRender.length === 0 && (
             <Typography variant="h6" color="text.secondary" sx={{ py: 6 }}>
-              No titles matched “{searchQuery}”. Try  searching for another keyword.
+              No titles matched “{searchQuery}”. Try searching for another keyword.
             </Typography>
           )}
 
