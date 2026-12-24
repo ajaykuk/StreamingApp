@@ -1,14 +1,14 @@
 gateway:
   create: true
   envoyProxyName: "aws-nlb-proxy"
-  host: "ab1b21672ad894ec1a6db23e07aecc5e-74b78e724771f1bd.elb.us-east-1.amazonaws.com"
+  host: "a68eb494d14094a5489647f3c47834b0-d7675b4a355cadc2.elb.us-east-1.amazonaws.com"
 
 appConfig:
-  CLIENT_URLS: "http://ab1b21672ad894ec1a6db23e07aecc5e-74b78e724771f1bd.elb.us-east-1.amazonaws.com"
-  STREAMING_PUBLIC_URL: "http://ab1b21672ad894ec1a6db23e07aecc5e-74b78e724771f1bd.elb.us-east-1.amazonaws.com/streaming"
-  REACT_APP_AUTH_API_URL: "http://ab1b21672ad894ec1a6db23e07aecc5e-74b78e724771f1bd.elb.us-east-1.amazonaws.com/auth/api"
-  REACT_APP_STREAMING_API_URL: "http://ab1b21672ad894ec1a6db23e07aecc5e-74b78e724771f1bd.elb.us-east-1.amazonaws.com/streaming/api"
-  REACT_APP_STREAMING_PUBLIC_URL: "http://ab1b21672ad894ec1a6db23e07aecc5e-74b78e724771f1bd.elb.us-east-1.amazonaws.com/streaming"
-  REACT_APP_ADMIN_API_URL: "http://ab1b21672ad894ec1a6db23e07aecc5e-74b78e724771f1bd.elb.us-east-1.amazonaws.com/admin/api/admin"
-  REACT_APP_CHAT_API_URL: "http://ab1b21672ad894ec1a6db23e07aecc5e-74b78e724771f1bd.elb.us-east-1.amazonaws.com/chat/api/chat"
-  REACT_APP_CHAT_SOCKET_URL: "http://ab1b21672ad894ec1a6db23e07aecc5e-74b78e724771f1bd.elb.us-east-1.amazonaws.com"
+  CLIENT_URLS: "http://a68eb494d14094a5489647f3c47834b0-d7675b4a355cadc2.elb.us-east-1.amazonaws.com"
+  STREAMING_PUBLIC_URL: "http://a68eb494d14094a5489647f3c47834b0-d7675b4a355cadc2.elb.us-east-1.amazonaws.com/streaming"
+  REACT_APP_AUTH_API_URL: "http://a68eb494d14094a5489647f3c47834b0-d7675b4a355cadc2.elb.us-east-1.amazonaws.com/auth/api"
+  REACT_APP_STREAMING_API_URL: "http://a68eb494d14094a5489647f3c47834b0-d7675b4a355cadc2.elb.us-east-1.amazonaws.com/streaming/api"
+  REACT_APP_STREAMING_PUBLIC_URL: "http://a68eb494d14094a5489647f3c47834b0-d7675b4a355cadc2.elb.us-east-1.amazonaws.com/streaming"
+  REACT_APP_ADMIN_API_URL: "http://a68eb494d14094a5489647f3c47834b0-d7675b4a355cadc2.elb.us-east-1.amazonaws.com/admin/api/admin"
+  REACT_APP_CHAT_API_URL: "http://a68eb494d14094a5489647f3c47834b0-d7675b4a355cadc2.elb.us-east-1.amazonaws.com/chat/api/chat"
+  REACT_APP_CHAT_SOCKET_URL: "http://a68eb494d14094a5489647f3c47834b0-d7675b4a355cadc2  .elb.us-east-1.amazonaws.com"
