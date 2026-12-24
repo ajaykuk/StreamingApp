@@ -60,16 +60,16 @@ jobs:
             context: ./frontend
             image: malikaj/streaming-app-frontend
           - name: auth-service
-            context: ./authService
+            context: ./backend/authService
             image: malikaj/streaming-backend-auth-service
           - name: streaming-service
-            context: ./streamingService
+            context: ./backend/streamingService
             image: malikaj/streaming-backend-streaming-service
           - name: admin-service
-            context: ./adminService
+            context: ./backend/adminService
             image: malikaj/streaming-backend-admin-service
           - name: chat-service
-            context: ./chatService
+            context: ./backend/chatService
             image: malikaj/streaming-backend-chat-service
     steps:
       - uses: actions/checkout@v7
