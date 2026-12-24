@@ -5,19 +5,19 @@ on:
     paths:
       - "streaming-mern-stack/charts/**"
       - "frontend/**"
-      - "authService/**"
-      - "streamingService/**"
-      - "adminService/**"
-      - "chatService/**"
+      - "backend/authService/**"
+      - "backend/streamingService/**"
+      - "backend/adminService/**"
+      - "backend/chatService/**"
   push:
     branches: [main]
     paths:
       - "streaming-mern-stack/charts/**"
       - "frontend/**"
-      - "authService/**"
-      - "streamingService/**"
-      - "adminService/**"
-      - "chatService/**"
+      - "backend/authService/**"
+      - "backend/streamingService/**"
+      - "backend/adminService/**"
+      - "backend/chatService/**"
   workflow_dispatch:
 
 concurrency:
