@@ -115,7 +115,10 @@ appConfig:
 # Sensitive credentials (override at deploy time via --set, never commit real values)
 appSecrets:
 
+  DOCKERHUB_USERNAME: ""
+  DOCKERHUB_TOKEN: ""
   MONGO_URI: ""
   JWT_SECRET: ""
   AWS_ACCESS_KEY_ID: ""
   AWS_SECRET_ACCESS_KEY: ""
+
