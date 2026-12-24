@@ -99,7 +99,7 @@ jobs:
         run: |
           SHORT_TAG="sha-${GITHUB_SHA::7}"
           docker buildx build \
-            --platform linux/amd64,linux/arm64 \
+            --platform linux/arm64 \
             -t "${{ matrix.image }}:${SHORT_TAG}" \
             -t "${{ matrix.image }}:latest" \
             --push "${{ matrix.context }}"
