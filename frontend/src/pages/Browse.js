@@ -148,7 +148,7 @@ export const Browse = () => {
 
           {!searchQuery && trendingVideos.length > 0 && (
             <VideoCarousel
-              title={user ? 'Trending For You ' : 'Trending Now'}
+              title={user ? 'Trending For You' : 'Trending Now'}
               videos={trendingVideos}
               onPlay={handlePlay}
               onInfo={handleInfo}
